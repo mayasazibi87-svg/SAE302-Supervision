@@ -1,0 +1,21 @@
+# Environnement virtuel Python
+.venv/
+
+# Fichiers temporaires Python
+__pycache__/
+*.pyc
+
+# Fichiers confidentiels
+.env
+.env.*
+agents_demo.json
+
+# Journaux du serveur
+*.log
+
+# Certificats et cles
+*.key
+*.pem
+
+# Configuration personnelle VS Code
+.vscode/
