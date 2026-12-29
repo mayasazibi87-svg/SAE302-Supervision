@@ -31,7 +31,7 @@ Serveur asyncio
 Module de stockage
         |
         v
-MariaDB
+PostgreSQL
         |
         v
 Interface Web
@@ -44,7 +44,7 @@ Interface Web
 - asyncio pour les connexions simultanées
 - psutil pour la collecte des métriques
 - Argon2 pour la vérification des secrets
-- MariaDB pour la persistance
+- PostgreSQL pour la persistance
 - Git, GitHub et Trello
 
 ## Installation
