@@ -14,8 +14,9 @@ disque, les transmettent au serveur, qui les enregistre et les affiche.
 | Étudiant | Pseudonyme GitHub | Responsabilité |
 |---|---|---|
 | Mayas | mayasazibi87-svg | Serveur et protocole |
-| Marwan | À COMPLETER | Données et sécurité |
-| Elias | À COMPLETER | Interface Web |
+| Marwan | Marwan2878 | Données et sécurité |
+| Elias | 9syke6 | Interface Web |
+| Adam Djada | adamdj91 | Agents et alertes |
 
 ## Architecture
 
