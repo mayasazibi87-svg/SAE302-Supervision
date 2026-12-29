@@ -1,0 +1,10 @@
+[Unit]
+Description=Planification quotidienne de la purge SAE302
+
+[Timer]
+OnCalendar=*-*-* 03:00:00
+Persistent=true
+Unit=sae302-purge.service
+
+[Install]
+WantedBy=timers.target
