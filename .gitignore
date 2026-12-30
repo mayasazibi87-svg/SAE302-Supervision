@@ -19,3 +19,15 @@ agents_demo.json
 
 # Configuration personnelle VS Code
 .vscode/
+
+# Tests automatiques
+.pytest_cache/
+.coverage
+htmlcov/
+
+# Modele de configuration partageable
+!.env.example
+
+# Sauvegardes PostgreSQL
+*.dump
+*.backup

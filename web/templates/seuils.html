@@ -1,0 +1,26 @@
+{% extends "base.html" %}
+{% block titre %}Seuils{% endblock %}
+{% block contenu %}
+<div class="titre"><h1>Seuils d'alerte</h1></div>
+{% if agents %}
+<form class="panneau seuils" method="post">
+  <p>Une machine passe en alerte quand une mesure dépasse son seuil. Un champ vide désactive l'alerte.</p>
+  <input type="hidden" name="jeton" value="{{ jeton }}">
+  <table>
+    <thead><tr><th>Agent</th>{% for nom in METRIQUES.values() %}<th>{{ nom }}</th>{% endfor %}</tr></thead>
+    <tbody>
+      {% for a in agents %}
+      <tr>
+        <th scope="row">{{ a.nom }}</th>
+        {% for cle, nom in METRIQUES.items() %}
+        <td><input type="number" name="{{ a.agent_id }}-{{ cle }}" min="0" max="100" step="any"
+                   value="{{ valeurs[a.nom][cle] }}" aria-label="{{ a.nom }}, {{ nom }}"> %</td>
+        {% endfor %}
+      </tr>
+      {% endfor %}
+    </tbody>
+  </table>
+  <button>Enregistrer les seuils</button>
+</form>
+{% else %}<p>Aucun agent enregistré pour le moment.</p>{% endif %}
+{% endblock %}

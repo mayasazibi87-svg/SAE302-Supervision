@@ -1,106 +1,34 @@
-import json
-import logging
-
+"""Relie le serveur TCP à PostgreSQL. Remplace la version provisoire (fichier JSON) :
+mêmes fonctions pour serveur.py, mais les données passent par le module database."""
+import os
 from getpass import getpass
-from pathlib import Path
 
-from argon2 import PasswordHasher
-from argon2.exceptions import (
-    VerificationError,
-    InvalidHashError
-)
+import psycopg
 
+from database.authentification import authentifier_agent
+from database.database import connexion_bdd
+from database.mesures import enregistrer_mesure as inserer_mesure
 
-FICHIER = Path(__file__).with_name("agents_demo.json")
-
-hachage = PasswordHasher()
+# Demandé une seule fois, au lancement du serveur
+MOT_DE_PASSE = os.environ.get("DB_PASSWORD") or getpass("Mot de passe PostgreSQL : ")
 
 
 class StockageIndisponible(Exception):
     pass
 
 
-def creer_agents():
-
-    comptes = {}
-
-    for identifiant in ["poste-01", "poste-02"]:
-
-        print("==============================")
-        print("Creation de :", identifiant)
-
-        secret = getpass("Choisis un secret : ")
-
-        confirmation = getpass("Confirme ton secret : ")
-
-        if secret != confirmation:
-
-            print("Erreur : les secrets sont differents.")
-            return
-
-        if not 12 <= len(secret) <= 256:
-
-            print("Le secret doit contenir entre 12 et 256 caracteres.")
-            return
-
-        comptes[identifiant] = hachage.hash(secret)
-
-        print("Agent configure avec succes.")
-
-    FICHIER.write_text(
-        json.dumps(comptes, indent=4),
-        encoding="utf-8"
-    )
-
-    print("==============================")
-    print("Les deux agents ont ete crees.")
-    print("==============================")
-
-
 def verifier_agent(identifiant, secret):
-
     try:
-
-        comptes = json.loads(
-            FICHIER.read_text(encoding="utf-8")
-        )
-
-    except (OSError, ValueError) as erreur:
-
+        with connexion_bdd(MOT_DE_PASSE) as connexion:
+            return authentifier_agent(connexion, identifiant, secret)
+    except psycopg.Error as erreur:
         raise StockageIndisponible() from erreur
-
-    if not isinstance(comptes, dict):
-
-        raise StockageIndisponible()
-
-    if identifiant not in comptes:
-
-        return False
-
-    try:
-
-        return hachage.verify(
-            comptes[identifiant],
-            secret
-        )
-
-    except (VerificationError, InvalidHashError):
-
-        return False
 
 
 def enregistrer_mesure(identifiant, date, mesures):
-
-    logging.info(
-        "%s | %s | CPU: %s%% | RAM: %s%% | Disque: %s%%",
-        identifiant,
-        date.isoformat(),
-        mesures["cpu"],
-        mesures["memoire"],
-        mesures["disque"]
-    )
-
-
-if __name__ == "__main__":
-
-    creer_agents()
+    """La date est posée par PostgreSQL au moment de l'enregistrement ; celle du serveur n'est pas utilisée."""
+    try:
+        with connexion_bdd(MOT_DE_PASSE) as connexion:
+            inserer_mesure(connexion, identifiant, mesures["cpu"], mesures["memoire"], mesures["disque"])
+    except (psycopg.Error, ValueError) as erreur:
+        raise StockageIndisponible() from erreur

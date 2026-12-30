@@ -54,13 +54,33 @@ py -m venv .venv
 .\.venv\Scripts\python.exe -m pip install -r requirements.txt
 ```
 
-## Démonstration locale
+## Base de données (une seule fois)
 
-Créer les deux comptes agents :
+Installer PostgreSQL, puis dans `psql`, connecté avec le compte `postgres` depuis
+le dossier du projet, en choisissant deux mots de passe :
+
+```sql
+\encoding UTF8
+CREATE ROLE sae302_app LOGIN PASSWORD 'mot-de-passe-1';
+CREATE ROLE sae302_gestion LOGIN PASSWORD 'mot-de-passe-2';
+CREATE DATABASE sae302;
+\c sae302
+\i database/schema.sql
+GRANT SELECT, INSERT ON administrateurs, agents TO sae302_gestion;
+```
+
+Copier `.env.example` en `.env`, puis créer l'administrateur et les deux agents
+(le script demande le mot de passe de `sae302_gestion`) :
 
 ```powershell
-.\.venv\Scripts\python.exe stockage.py
+Copy-Item .env.example .env
+.\.venv\Scripts\python.exe -m database.creation_comptes
 ```
+
+## Démonstration locale
+
+Le serveur et l'interface Web demandent le mot de passe de `sae302_app`. Pour ne pas
+le retaper, ajouter une ligne `DB_PASSWORD=...` dans `.env`, qui n'est jamais publié.
 
 Lancer le serveur (terminal 1) :
 
@@ -84,6 +104,12 @@ Lancer le deuxième agent (terminal 3) :
 
 Identifiant : `poste-02`
 
+Lancer l'interface Web (terminal 4), puis ouvrir <http://127.0.0.1:5000> :
+
+```powershell
+.\.venv\Scripts\python.exe -m web.app
+```
+
 Les secrets sont saisis au clavier et ne sont jamais publiés dans le dépôt.
 
 ## Fonctionnalités réseau
@@ -97,12 +123,40 @@ Les secrets sont saisis au clavier et ne sont jamais publiés dans le dépôt.
 - Reconnexion automatique avec délai progressif
 - Journalisation dans `serveur.log`
 
+## Interface Web
+
+![Tableau de bord](docs/interface.png)
+
+- Connexion administrateur
+- Dernière valeur de chaque agent, rafraîchie toutes les 5 secondes
+- Historique et courbes sur 15 min, 1 h, 24 h ou 7 jours
+- Réglage des seuils par agent
+- Signalement visuel : normal, alerte, silencieux (aucune mesure depuis 30 s)
+
+Pour travailler l'interface sans base ni serveur, avec des données simulées :
+
+```powershell
+.\.venv\Scripts\python.exe -m web.demo
+```
+
+| Fichier | Rôle |
+|---|---|
+| `web/app.py` | Pages, sécurité, états et API JSON |
+| `web/bdd.py` | Accès aux données, par le module `database` |
+| `web/static/` | Cartes, courbes et mise en forme |
+| `web/demo.py` | Agents simulés |
+
+Limites : pas de HTTPS, donc le site n'écoute que sur la machine locale ; pas de blocage
+après plusieurs mots de passe faux. Courbes : Chart.js 4.4.9 (licence MIT), inclus dans le projet.
+
+## Tests
+
+```powershell
+.\.venv\Scripts\python.exe -m pytest tests/test_web.py
+```
+
+Les autres tests demandent la base : ajouter `-s` pour pouvoir saisir les mots de passe.
+
 ## Documentation technique
 
 [Documentation du protocole](docs/protocole.md)
-
-## Intégration finale
-
-Le module `stockage.py` provisoire sera remplacé par la couche d'accès à
-MariaDB. Les instructions d'installation de MariaDB et de l'interface Web
-seront complétées par leurs responsables.
