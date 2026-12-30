@@ -1,0 +1,85 @@
+:root {
+  --encre: #16222d; --discret: #586673; --fond: #eef2f3; --panneau: #fff; --trait: #d5dde1;
+  --serie: #257de0; --alerte: #dc3c3d; --normal: #0aac23; --muet: #8a97a2;
+}
+* { box-sizing: border-box; }
+body { margin: 0; background: var(--fond); color: var(--encre);
+       font: 16px/1.5 system-ui, "Segoe UI", Roboto, sans-serif; font-variant-numeric: tabular-nums; }
+main { max-width: 1120px; margin: 0 auto; padding: 28px 20px 60px; }
+h1, h2, p, dl, dd { margin: 0; }
+h1 { font-size: 1.75rem; line-height: 1.2; }
+h2 { font-size: 1.05rem; }
+a { color: #1a5fb0; }
+small, .note, .age { color: var(--discret); font-weight: 400; font-size: .875rem; }
+.note { margin: 0 0 20px; }
+:focus-visible { outline: 3px solid var(--serie); outline-offset: 2px; }
+
+/* En-tête */
+.entete { display: flex; flex-wrap: wrap; align-items: center; gap: 8px 28px; padding: 12px 20px;
+          background: var(--encre); color: #fff; }
+.entete a, .lien { color: #fff; text-decoration: none; }
+.marque { font-weight: 700; }
+.entete nav { display: flex; gap: 20px; flex: 1; }
+.entete nav a { padding: 4px 0; border-bottom: 2px solid transparent; }
+.entete nav a:hover, .entete nav a[aria-current] { border-color: #fff; }
+.entete form { display: flex; gap: 14px; align-items: center; }
+.lien { background: none; border: 0; padding: 4px 0; text-decoration: underline; font-weight: 400; }
+
+/* Éléments communs */
+p + .titre { margin-top: 10px; }
+.titre { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: end; gap: 12px; margin: 0 0 20px; }
+.panneau { background: var(--panneau); border: 1px solid var(--trait); border-radius: 6px; padding: 20px; margin-bottom: 16px; }
+button { font: inherit; font-weight: 600; cursor: pointer; padding: 9px 16px; border: 0; border-radius: 5px;
+         background: var(--encre); color: #fff; }
+input { font: inherit; padding: 8px 10px; border: 1px solid #8a97a2; border-radius: 5px; background: #fff; color: inherit; }
+.message { padding: 10px 14px; margin-bottom: 16px; background: #fff; border: 1px solid var(--trait); border-radius: 5px; }
+.message.erreur { border-color: var(--alerte); }
+.message.succes { border-color: var(--normal); }
+
+/* État : une forme + un mot, jamais la couleur seule */
+.etat { display: inline-flex; align-items: center; gap: 6px; font-size: .8125rem; font-weight: 600; white-space: nowrap; }
+.etat::before { content: ""; width: 11px; height: 11px; flex: none; background: var(--muet); }
+.etat.normal::before { background: var(--normal); border-radius: 50%; }
+.etat.alerte::before { background: var(--alerte); clip-path: polygon(50% 0, 100% 100%, 0 100%); }
+.etat.silencieux::before { background: none; border: 2px solid var(--muet); border-radius: 50%; }
+
+/* Cartes des agents */
+.grille { display: grid; grid-template-columns: repeat(auto-fill, minmax(310px, 1fr)); gap: 16px; }
+.carte { display: block; background: var(--panneau); border: 1px solid var(--trait); border-radius: 6px;
+         padding: 18px; color: inherit; text-decoration: none; }
+.carte:hover { border-color: var(--encre); }
+.carte.alerte { border-color: var(--alerte); box-shadow: 0 0 0 1px var(--alerte); }
+.carte.silencieux { background: transparent; border-style: dashed; border-color: var(--muet); }
+.carte.silencieux dl { opacity: .55; }
+.carte-haut { display: flex; justify-content: space-between; gap: 12px; margin-bottom: 14px; }
+.carte h2 { overflow-wrap: anywhere; }
+.jauge { display: grid; grid-template-columns: 1fr auto; margin-bottom: 12px; }
+.jauge dt, .jauge dd { margin-bottom: 4px; }
+.jauge dd { font-weight: 700; }
+.piste { grid-column: 1 / -1; position: relative; height: 8px; background: #e3e9ec; border-radius: 4px; }
+.plein { position: absolute; inset: 0 auto 0 0; background: var(--serie); border-radius: 4px; }
+.jauge.alerte .plein { background: var(--alerte); }
+.repere[hidden] { display: none; }
+.repere { position: absolute; top: -3px; bottom: -3px; width: 2px; background: var(--encre); }
+
+/* Page d'un agent */
+.periodes { display: flex; gap: 4px; }
+.periodes button { background: #fff; color: var(--encre); border: 1px solid var(--trait); }
+.periodes button[aria-pressed="true"] { background: var(--encre); color: #fff; }
+.cadre { position: relative; height: 190px; margin-top: 8px; }
+.defile { overflow-x: auto; }
+table { width: 100%; border-collapse: collapse; margin-top: 10px; }
+th, td { text-align: left; padding: 8px 10px; border-bottom: 1px solid var(--trait); white-space: nowrap; }
+.nombre { text-align: right; }
+td .etat { margin-right: 8px; }
+.pages { display: flex; gap: 18px; margin-top: 14px; }
+
+/* Formulaires */
+.connexion { max-width: 380px; margin: 10vh auto 0; display: grid; gap: 16px; }
+.connexion h1 { font-size: 1.4rem; }
+.connexion label { display: grid; gap: 4px; font-weight: 600; }
+.seuils { max-width: 760px; overflow-x: auto; }
+.seuils table { margin: 10px 0 20px; }
+.seuils input[type=number] { width: 90px; }
+.seuils td { white-space: nowrap; }
+@media (max-width: 560px) { .seuils th { white-space: normal; } .seuils th, .seuils td { padding: 8px 4px; } .seuils input[type=number] { width: 68px; } }

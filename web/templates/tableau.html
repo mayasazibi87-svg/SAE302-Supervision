@@ -1,0 +1,29 @@
+{% extends "base.html" %}
+{% block titre %}Agents{% endblock %}
+{% block contenu %}
+<div class="titre">
+  <h1>Agents</h1>
+  <p id="resume" aria-live="polite">Chargement…</p>
+</div>
+<p id="panne" class="message erreur" role="alert" hidden>Le site ne répond plus. Les valeurs affichées ne sont plus à jour.</p>
+<div id="agents" class="grille"></div>
+
+<!-- Modèle d'une carte, recopié par tableau.js pour chaque agent -->
+<template id="modele-carte">
+  <a class="carte">
+    <div class="carte-haut">
+      <h2></h2>
+      <span class="etat"></span>
+    </div>
+    <dl></dl>
+    <p class="age"></p>
+  </a>
+</template>
+<template id="modele-jauge">
+  <div class="jauge">
+    <dt></dt><dd></dd>
+    <div class="piste"><i class="plein"></i><i class="repere"></i></div>
+  </div>
+</template>
+{% endblock %}
+{% block scripts %}<script src="{{ url_for('static', filename='tableau.js') }}"></script>{% endblock %}

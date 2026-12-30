@@ -1,0 +1,15 @@
+{% extends "base.html" %}
+{% block titre %}Connexion{% endblock %}
+{% block contenu %}
+<form class="panneau connexion" method="post">
+  <h1>Supervision du parc</h1>
+  <input type="hidden" name="jeton" value="{{ jeton }}">
+  <label>Identifiant
+    <input name="identifiant" value="{{ identifiant }}" autocomplete="username" required autofocus>
+  </label>
+  <label>Mot de passe
+    <input type="password" name="mot_de_passe" autocomplete="current-password" required>
+  </label>
+  <button>Se connecter</button>
+</form>
+{% endblock %}

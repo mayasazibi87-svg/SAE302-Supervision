@@ -1,0 +1,53 @@
+{% extends "base.html" %}
+{% block titre %}{{ agent.nom }}{% endblock %}
+{% block contenu %}
+<p><a href="{{ url_for('tableau') }}">← Tous les agents</a></p>
+<div class="titre">
+  <div>
+    <h1>{{ agent.nom }}</h1>
+    {% if agent.adresse_ip %}<p class="age">{{ agent.adresse_ip }}</p>{% endif %}
+  </div>
+  <div class="periodes" role="group" aria-label="Période affichée">
+    {% for p in periodes %}<button type="button" data-periode="{{ p }}" aria-pressed="{{ 'true' if loop.first else 'false' }}">{{ p }}</button>{% endfor %}
+  </div>
+</div>
+
+<p id="panne" class="message erreur" role="alert" hidden>Impossible de charger les courbes. Nouvel essai automatique.</p>
+<div id="graphiques" data-url="{{ url_for('api_historique', agent_id=agent.id) }}">
+  {% for cle, nom in METRIQUES.items() %}
+  <section class="panneau">
+    <h2>{{ nom }} <small>en %</small></h2>
+    <div class="cadre"><canvas data-metrique="{{ cle }}" role="img" aria-label="Courbe {{ nom }}, valeurs détaillées dans le tableau"></canvas></div>
+  </section>
+  {% endfor %}
+</div>
+<p class="note">Chaque point est la valeur maximale de sa tranche de temps. Une courbe interrompue signale un agent silencieux.</p>
+
+<section class="panneau" id="historique">
+  <h2>Historique des mesures</h2>
+  {% if mesures %}
+  <div class="defile"><table>
+    <thead><tr><th>Date</th>{% for nom in METRIQUES.values() %}<th class="nombre">{{ nom }}</th>{% endfor %}</tr></thead>
+    <tbody>
+      {% for m in mesures %}
+      <tr>
+        <td>{{ m.horodatage.strftime("%d/%m/%Y %H:%M:%S") }}</td>
+        {% for cle in METRIQUES %}
+        <td class="nombre">{% if cle in m.alertes %}<span class="etat alerte">alerte</span> {% endif %}{{ "%.1f"|format(m[cle])|replace(".", ",") }} %</td>
+        {% endfor %}
+      </tr>
+      {% endfor %}
+    </tbody>
+  </table></div>
+  <p class="pages">
+    {% if page > 1 %}<a href="?page={{ page - 1 }}#historique">Plus récentes</a>{% endif %}
+    <span>Page {{ page }}</span>
+    {% if suite %}<a href="?page={{ page + 1 }}#historique">Plus anciennes</a>{% endif %}
+  </p>
+  {% else %}<p>Aucune mesure ici pour le moment.</p>{% endif %}
+</section>
+{% endblock %}
+{% block scripts %}
+<script src="{{ url_for('static', filename='chart.umd.js') }}"></script>
+<script src="{{ url_for('static', filename='graphiques.js') }}"></script>
+{% endblock %}

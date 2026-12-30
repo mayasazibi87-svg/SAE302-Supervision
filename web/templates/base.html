@@ -1,0 +1,32 @@
+<!doctype html>
+<html lang="fr">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>{% block titre %}Supervision{% endblock %}</title>
+  <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">
+</head>
+<body>
+{% if session.admin %}
+<header class="entete">
+  <a class="marque" href="{{ url_for('tableau') }}">Supervision du parc</a>
+  <nav>
+    <a href="{{ url_for('tableau') }}" {% if request.endpoint in ('tableau', 'agent') %}aria-current="page"{% endif %}>Agents</a>
+    <a href="{{ url_for('seuils') }}" {% if request.endpoint == 'seuils' %}aria-current="page"{% endif %}>Seuils</a>
+  </nav>
+  <form method="post" action="{{ url_for('deconnexion') }}">
+    <input type="hidden" name="jeton" value="{{ jeton }}">
+    <span>{{ session.admin }}</span>
+    <button class="lien">Se déconnecter</button>
+  </form>
+</header>
+{% endif %}
+<main>
+  {% for categorie, message in get_flashed_messages(with_categories=true) %}
+  <p class="message {{ categorie }}" role="alert">{{ message }}</p>
+  {% endfor %}
+  {% block contenu %}{% endblock %}
+</main>
+{% block scripts %}{% endblock %}
+</body>
+</html>
